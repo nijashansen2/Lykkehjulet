@@ -3,384 +3,442 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lykkehjul</title>
+<title>Lykkehjulet</title>
 <meta name="theme-color" content="#14141f">
 <style>
-  :root {
-    --bg: #14141f;
-    --panel: #1f1f2e;
-    --text: #f4f4f8;
-    --muted: #a0a0b8;
-    --accent: #ffcc33;
-    --radius: 14px;
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); color: var(--text);
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  body { min-height: 100vh; display: flex; flex-direction: column; align-items: center;
-    padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }
-  h1 { margin: 8px 0 16px; font-size: 1.6rem; letter-spacing: .5px; }
-  .layout { width: 100%; max-width: 980px; display: grid; gap: 20px;
-    grid-template-columns: 1fr; align-items: start; }
-  @media (min-width: 820px) { .layout { grid-template-columns: 1.3fr 1fr; } }
+  :root { --bg:#14141f; --panel:#1f1f2e; --line:#34344a; --text:#f4f4f8; --muted:#a0a0b8; --accent:#ffcc33; --ok:#69db7c; --bad:#ff8787; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  body { min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:16px 16px calc(24px + env(safe-area-inset-bottom)); }
+  h1 { margin:6px 0 4px; font-size:1.6rem; }
+  .status { font-size:.8rem; color:var(--muted); margin-bottom:14px; min-height:1em; text-align:center; }
+  .wrap { width:100%; max-width:560px; }
+  .panel { background:var(--panel); border-radius:14px; padding:16px; margin-bottom:16px; }
+  .panel h2 { margin:0 0 6px; font-size:1.05rem; }
+  .hint { margin:0 0 10px; color:var(--muted); font-size:.88rem; line-height:1.4; }
+  textarea, input[type=password] { width:100%; border-radius:10px; border:1px solid var(--line); background:#15151f; color:var(--text);
+    padding:10px; font-size:1rem; font-family:inherit; }
+  textarea { min-height:200px; resize:vertical; line-height:1.4; }
+  button { border:0; border-radius:10px; padding:11px 14px; font-size:.95rem; font-weight:600; cursor:pointer; background:var(--line); color:var(--text); }
+  button.primary { background:var(--accent); color:#1a1a1a; }
+  button.link { background:none; color:var(--muted); padding:6px; font-weight:500; text-decoration:underline; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px; }
+  .muted { color:var(--muted); font-size:.85rem; }
+  .err { color:var(--bad); font-size:.9rem; margin-top:8px; min-height:1.2em; }
 
-  .wheel-wrap { position: relative; width: 100%; max-width: 520px; margin: 0 auto;
-    aspect-ratio: 1 / 1; }
-  canvas { width: 100%; height: 100%; display: block; }
-  .pointer { position: absolute; top: -6px; left: 50%; transform: translateX(-50%);
-    width: 0; height: 0; border-left: 18px solid transparent; border-right: 18px solid transparent;
-    border-top: 34px solid var(--accent); filter: drop-shadow(0 3px 3px rgba(0,0,0,.5)); z-index: 2; }
-  .hub { position: absolute; inset: 0; margin: auto; width: 18%; height: 18%; border-radius: 50%;
-    background: var(--bg); border: 4px solid var(--accent); display: grid; place-items: center;
-    font-weight: 700; font-size: clamp(.8rem, 3vw, 1.1rem); cursor: pointer; user-select: none;
-    color: var(--accent); }
-  .hub:active { transform: scale(.96); }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { padding:10px 14px; border-radius:999px; background:#2a2a3c; border:2px solid transparent; font-weight:600; font-size:.95rem; }
+  .chip.sel { border-color:var(--accent); background:#3a3420; color:var(--accent); }
+  .chip.done { opacity:.35; text-decoration:line-through; cursor:default; }
 
-  .panel { background: var(--panel); border-radius: var(--radius); padding: 16px; }
-  .panel h2 { margin: 0 0 8px; font-size: 1.05rem; }
-  .panel p.hint { margin: 0 0 10px; color: var(--muted); font-size: .85rem; }
-  textarea { width: 100%; min-height: 220px; resize: vertical; border-radius: 10px;
-    border: 1px solid #34344a; background: #15151f; color: var(--text); padding: 10px;
-    font-size: 1rem; line-height: 1.4; font-family: inherit; }
-  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
-  button { border: 0; border-radius: 10px; padding: 11px 14px; font-size: .95rem; font-weight: 600;
-    cursor: pointer; background: #34344a; color: var(--text); }
-  button.primary { background: var(--accent); color: #1a1a1a; }
-  button:disabled { opacity: .5; cursor: not-allowed; }
-  label.check { display: flex; gap: 8px; align-items: center; font-size: .9rem; color: var(--muted); }
-  .count { color: var(--muted); font-size: .85rem; margin-left: auto; }
+  .now { text-align:center; font-size:1.1rem; margin:4px 0 12px; min-height:1.5em; }
+  .now b { color:var(--accent); }
+  .wheel-wrap { position:relative; width:100%; max-width:480px; margin:0 auto; aspect-ratio:1/1; }
+  canvas#wheel { width:100%; height:100%; display:block; }
+  .pointer { position:absolute; top:-6px; left:50%; transform:translateX(-50%); width:0; height:0;
+    border-left:18px solid transparent; border-right:18px solid transparent; border-top:34px solid var(--accent);
+    filter:drop-shadow(0 3px 3px rgba(0,0,0,.5)); z-index:2; }
+  .hub { position:absolute; inset:0; margin:auto; width:20%; height:20%; border-radius:50%; background:var(--bg);
+    border:4px solid var(--accent); display:grid; place-items:center; font-weight:800; color:var(--accent);
+    font-size:clamp(.8rem,3.4vw,1.1rem); cursor:pointer; user-select:none; }
+  .spin-btn { display:block; margin:14px auto 0; font-size:1.15rem; padding:14px 40px; }
 
-  .spin-btn { display: block; margin: 16px auto 0; font-size: 1.15rem; padding: 14px 40px; }
+  table { width:100%; border-collapse:collapse; font-size:.95rem; }
+  td { padding:8px 4px; border-bottom:1px solid var(--line); }
+  td.arrow { color:var(--muted); width:30px; text-align:center; }
+  td.to { color:var(--accent); font-weight:700; }
+  .hidden-name { filter:blur(6px); user-select:none; }
+  .done-banner { text-align:center; font-size:1.2rem; font-weight:700; color:var(--ok); padding:6px 0 10px; }
 
-  .history { margin-top: 14px; font-size: .9rem; color: var(--muted); }
-  .history ol { margin: 6px 0 0; padding-left: 20px; max-height: 140px; overflow: auto; }
-  .history li { color: var(--text); }
-
-  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.65); display: none;
-    align-items: center; justify-content: center; z-index: 10; padding: 20px; }
-  .modal.show { display: flex; }
-  .modal .card { background: var(--panel); border-radius: 18px; padding: 28px 24px; text-align: center;
-    max-width: 420px; width: 100%; animation: pop .35s ease-out; }
-  .modal .label { color: var(--muted); font-size: .95rem; }
-  .modal .winner { font-size: clamp(1.6rem, 7vw, 2.4rem); font-weight: 800; margin: 10px 0 20px;
-    color: var(--accent); word-break: break-word; }
-  @keyframes pop { from { transform: scale(.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-
-  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
-    background: #000; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: .9rem;
-    opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 20; }
-  .toast.show { opacity: .9; }
-  canvas#confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 11; }
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,.7); display:none; align-items:center; justify-content:center; z-index:10; padding:20px; }
+  .modal.show { display:flex; }
+  .card { background:var(--panel); border-radius:18px; padding:26px 22px; text-align:center; max-width:420px; width:100%; animation:pop .35s ease-out; }
+  .card .label { color:var(--muted); }
+  .card .big { font-size:clamp(1.6rem,7vw,2.4rem); font-weight:800; margin:10px 0 20px; color:var(--accent); word-break:break-word; }
+  @keyframes pop { from{transform:scale(.7);opacity:0} to{transform:scale(1);opacity:1} }
+  canvas#confetti { position:fixed; inset:0; width:100vw; height:100vh; pointer-events:none; z-index:11; }
+  footer { text-align:center; margin-top:4px; }
 </style>
 </head>
 <body>
-  <h1>🎡 Lykkehjul</h1>
+<h1>🎡 Lykkehjulet</h1>
+<div class="status" id="status"></div>
+<div class="wrap">
 
-  <div class="layout">
-    <div>
-      <div class="wheel-wrap">
-        <div class="pointer"></div>
-        <canvas id="wheel" width="1000" height="1000"></canvas>
-        <div class="hub" id="hub">SPIN</div>
-      </div>
-      <button class="primary spin-btn" id="spinBtn">Drej hjulet</button>
-    </div>
+  <!-- Viewer: not started -->
+  <section class="panel" id="waiting" hidden>
+    <h2>Trækningen er ikke startet endnu</h2>
+    <p class="hint">Siden opdaterer sig selv, når der bliver trukket.</p>
+  </section>
 
+  <!-- Admin: setup -->
+  <section class="panel" id="setup" hidden>
+    <h2>Familiemedlemmer</h2>
+    <p class="hint">Ét navn pr. linje. Hver person spinner én gang, man kan ikke trække sig selv, og den, der bliver trukket, forsvinder fra hjulet.</p>
+    <textarea id="names" spellcheck="false" placeholder="Jesper&#10;Lotte&#10;..."></textarea>
+    <div class="err" id="setupErr"></div>
+    <div class="row"><button class="primary" id="startBtn">Start trækning</button><span class="muted" id="nameCount"></span></div>
+  </section>
+
+  <!-- Admin: draw -->
+  <section id="draw" hidden>
     <div class="panel">
-      <h2>Felter</h2>
-      <p class="hint">Ét felt pr. linje. Ændringer vises med det samme.</p>
-      <textarea id="entries" spellcheck="false"></textarea>
-      <div class="row">
-        <button id="shuffleBtn">Bland</button>
-        <button id="shareBtn">Del link</button>
-        <button id="resetBtn">Nulstil</button>
-        <span class="count" id="count"></span>
-      </div>
-      <div class="row">
-        <label class="check"><input type="checkbox" id="removeWinner"> Fjern vinderen efter hvert spin</label>
-      </div>
-      <div class="history" id="historyBox" hidden>
-        Tidligere vindere:
-        <ol id="history"></ol>
-      </div>
+      <h2>Hvem spinner nu?</h2>
+      <p class="hint">Tryk på den person, der skal spinne.</p>
+      <div class="chips" id="giverChips"></div>
     </div>
-  </div>
-
-  <div class="modal" id="modal">
-    <div class="card">
-      <div class="label">Hjulet har talt:</div>
-      <div class="winner" id="winnerText"></div>
-      <div class="row" style="justify-content:center">
-        <button class="primary" id="closeModal">OK</button>
-        <button id="removeNow">Fjern fra hjulet</button>
-      </div>
+    <div class="now" id="nowText"></div>
+    <div class="wheel-wrap">
+      <div class="pointer"></div>
+      <canvas id="wheel" width="1000" height="1000"></canvas>
+      <div class="hub" id="hub">SPIN</div>
     </div>
-  </div>
+    <button class="primary spin-btn" id="spinBtn">Drej hjulet</button>
+  </section>
 
-  <canvas id="confetti"></canvas>
-  <div class="toast" id="toast"></div>
+  <!-- Results (everyone) -->
+  <section class="panel" id="resultsPanel" hidden>
+    <h2>Hvem har hvem</h2>
+    <div id="doneBanner" class="done-banner" hidden>🎉 Alle har trukket!</div>
+    <table id="results"></table>
+    <p class="muted" id="missing"></p>
+    <div class="row">
+      <label class="muted" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="hideResults"> Skjul navnene</label>
+    </div>
+    <div class="row" id="adminTools" hidden>
+      <button id="undoBtn">Fortryd sidste</button>
+      <button id="restartBtn">Ny trækning</button>
+      <button id="editBtn">Ret navne</button>
+    </div>
+  </section>
+
+  <!-- Admin login -->
+  <section class="panel" id="login" hidden>
+    <h2>Log ind som spinner</h2>
+    <p class="hint">Indsæt et GitHub fine-grained token med adgang til <b>Lykkehjulet</b> og rettigheden <b>Contents: Read and write</b>. Tokenet gemmes kun på denne telefon.</p>
+    <input type="password" id="tokenInput" placeholder="github_pat_..." autocomplete="off">
+    <div class="err" id="loginErr"></div>
+    <div class="row"><button class="primary" id="loginBtn">Log ind</button><button id="loginCancel">Annullér</button></div>
+  </section>
+
+  <footer>
+    <button class="link" id="adminLink">Log ind som spinner</button>
+    <button class="link" id="logoutLink" hidden>Log ud</button>
+  </footer>
+</div>
+
+<div class="modal" id="modal">
+  <div class="card">
+    <div class="label" id="modalLabel"></div>
+    <div class="big" id="modalName"></div>
+    <button class="primary" id="closeModal">OK</button>
+  </div>
+</div>
+<canvas id="confetti"></canvas>
 
 <script>
 (() => {
-  const DEFAULTS = ["Anna", "Bo", "Camilla", "David", "Emma", "Frederik", "Gitte", "Henrik"];
-  const COLORS = ["#ff6b6b","#ffa94d","#ffd43b","#69db7c","#38d9a9","#4dabf7","#748ffc","#da77f2","#f783ac","#a9e34b"];
-  const STORE_KEY = "lykkehjul.v1";
+  // ====== Konfiguration ======
+  const OWNER = "nijashansen2", REPO = "Lykkehjulet", BRANCH = "main", FILE = "resultater.json";
+  const POLL_MS = 15000;
 
+  const COLORS = ["#ff6b6b","#ffa94d","#ffd43b","#69db7c","#38d9a9","#4dabf7","#748ffc","#da77f2","#f783ac","#a9e34b"];
+  const TOKEN_KEY = "lykkehjulet.token", HIDE_KEY = "lykkehjulet.hide";
+  const API = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${FILE}`;
   const $ = id => document.getElementById(id);
   const canvas = $("wheel"), ctx = canvas.getContext("2d");
-  const ta = $("entries");
+  const TAU = Math.PI * 2;
 
-  let rotation = 0;        // radians
-  let spinning = false;
-  let lastWinner = null;
-  let history = [];
-
-  // ---------- storage (safe) ----------
-  const store = {
-    get() { try { return JSON.parse(localStorage.getItem(STORE_KEY)); } catch { return null; } },
-    set(v) { try { localStorage.setItem(STORE_KEY, JSON.stringify(v)); } catch {} }
+  const ls = {
+    get: k => { try { return localStorage.getItem(k); } catch { return null; } },
+    set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} }
   };
 
-  function getEntries() {
-    return ta.value.split("\n").map(s => s.trim()).filter(Boolean);
-  }
-  function save() {
-    store.set({ text: ta.value, removeWinner: $("removeWinner").checked });
+  let token = ls.get(TOKEN_KEY);
+  let S = null;            // { names:[], pairs:[{from,to}], updated }
+  let sha = null;          // file sha (admin)
+  let giver = null, rotation = 0, spinning = false, busy = false, showLogin = false;
+  let hide = ls.get(HIDE_KEY) === "1";
+  let editing = false;
+
+  // ====== GitHub I/O ======
+  const b64enc = s => btoa(unescape(encodeURIComponent(s)));
+  const b64dec = s => decodeURIComponent(escape(atob(s.replace(/\n/g, ""))));
+  const headers = () => ({ "Accept": "application/vnd.github+json", ...(token ? { "Authorization": `Bearer ${token}` } : {}) });
+
+  async function loadAdmin() {            // fresh read via API, with sha
+    const r = await fetch(`${API}?ref=${BRANCH}&t=${Date.now()}`, { headers: headers(), cache: "no-store" });
+    if (r.status === 404) { sha = null; return null; }
+    if (!r.ok) throw new Error(`GitHub svarede ${r.status}`);
+    const j = await r.json(); sha = j.sha;
+    return JSON.parse(b64dec(j.content));
   }
 
-  // ---------- init entries: URL hash > storage > defaults ----------
-  function loadInitial() {
-    const hash = decodeURIComponent(location.hash.slice(1) || "");
-    if (hash.startsWith("e=")) {
-      const items = hash.slice(2).split("|").map(s => s.trim()).filter(Boolean);
-      if (items.length) { ta.value = items.join("\n"); return; }
-    }
-    const s = store.get();
-    if (s && typeof s.text === "string") {
-      ta.value = s.text;
-      $("removeWinner").checked = !!s.removeWinner;
-      return;
-    }
-    ta.value = DEFAULTS.join("\n");
+  async function loadPublic() {           // via GitHub Pages (no rate limit)
+    const r = await fetch(`${FILE}?t=${Date.now()}`, { cache: "no-store" });
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error(`Siden svarede ${r.status}`);
+    return r.json();
   }
 
-  // ---------- drawing ----------
-  function draw() {
-    const items = getEntries();
-    const W = canvas.width, R = W / 2, cx = R, cy = R;
+  async function write(next, msg) {
+    const body = { message: msg, content: b64enc(JSON.stringify(next, null, 2) + "\n"), branch: BRANCH };
+    if (sha) body.sha = sha;
+    const r = await fetch(API, { method: "PUT", headers: { ...headers(), "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (r.status === 409 || r.status === 422) throw new Error("Filen er ændret et andet sted. Prøv igen.");
+    if (r.status === 401 || r.status === 403) throw new Error("Tokenet har ikke skriveadgang.");
+    if (!r.ok) throw new Error(`Kunne ikke gemme (${r.status})`);
+    const j = await r.json(); sha = j.content.sha;
+    S = next;
+  }
+
+  async function refresh() {
+    if (spinning || busy || editing) return;
+    try {
+      const data = token ? await loadAdmin() : await loadPublic();
+      if (spinning || busy) return;
+      S = data && Array.isArray(data.names) ? data : null;
+      setStatus(token ? "Logget ind som spinner · resultater gemmes i repoet" : "Opdaterer automatisk");
+      render();
+    } catch (e) { setStatus("⚠️ " + e.message); }
+  }
+
+  const setStatus = t => $("status").textContent = t;
+
+  // ====== Logik ======
+  const givers = () => S ? S.names.filter(n => !S.pairs.some(p => p.from === n)) : [];
+  const receivers = () => S ? S.names.filter(n => !S.pairs.some(p => p.to === n)) : [];
+  function options(g) {
+    const R = receivers().filter(r => r !== g);
+    const others = givers().filter(x => x !== g);
+    if (others.length === 1) {   // undgå at sidste person kun har sig selv tilbage
+      const last = others[0];
+      return R.filter(r => { const rem = receivers().filter(x => x !== r); return !(rem.length === 1 && rem[0] === last); });
+    }
+    return R;
+  }
+
+  // ====== Render ======
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+  function render() {
+    const admin = !!token;
+    const started = !!S;
+    $("login").hidden = !showLogin || admin;
+    $("adminLink").hidden = admin || showLogin;
+    $("logoutLink").hidden = !admin;
+    $("waiting").hidden = admin || started;
+    $("setup").hidden = !admin || started;
+    $("draw").hidden = !admin || !started;
+    $("resultsPanel").hidden = !started;
+    $("adminTools").hidden = !admin;
+    $("hideResults").checked = hide;
+    if (!started) { updateNameCount(); return; }
+
+    const G = givers();
+    if (giver && !G.includes(giver)) giver = null;
+
+    if (admin) {
+      const box = $("giverChips"); box.innerHTML = "";
+      S.names.forEach(n => {
+        const b = document.createElement("button");
+        b.className = "chip" + (n === giver ? " sel" : "") + (G.includes(n) ? "" : " done");
+        b.textContent = n; b.disabled = !G.includes(n) || spinning || busy;
+        b.onclick = () => { giver = n; render(); };
+        box.appendChild(b);
+      });
+      const opts = giver ? options(giver) : [];
+      $("nowText").innerHTML = !G.length ? "Trækningen er færdig" : giver ? `Der spinnes for <b>${esc(giver)}</b>` : "Vælg hvem der spinner";
+      $("spinBtn").disabled = !giver || spinning || busy || !opts.length;
+      $("undoBtn").disabled = !S.pairs.length || spinning || busy;
+      $("restartBtn").disabled = $("editBtn").disabled = spinning || busy;
+      if (!spinning) drawWheel(giver ? opts : receivers());
+    }
+
+    $("doneBanner").hidden = G.length !== 0;
+    const t = $("results"); t.innerHTML = "";
+    if (!S.pairs.length) t.innerHTML = '<tr><td class="muted">Ingen har spundet endnu</td></tr>';
+    S.pairs.forEach(p => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${esc(p.from)}</td><td class="arrow">→</td><td class="to ${hide ? "hidden-name" : ""}">${esc(p.to)}</td>`;
+      t.appendChild(tr);
+    });
+    $("missing").textContent = G.length && S.pairs.length ? `Mangler at spinne: ${G.join(", ")}` : "";
+  }
+
+  function updateNameCount() {
+    const n = parseNames().length; $("nameCount").textContent = n ? `${n} navne` : "";
+  }
+  function parseNames() {
+    const seen = new Set(), out = [];
+    $("names").value.split("\n").map(s => s.trim()).filter(Boolean).forEach(n => {
+      const k = n.toLowerCase(); if (!seen.has(k)) { seen.add(k); out.push(n); }
+    });
+    return out;
+  }
+
+  const colorIndex = name => Math.max(0, S.names.indexOf(name)) % COLORS.length;
+  function drawWheel(items) {
+    const W = canvas.width, R = W / 2, r = R - 24;
     ctx.clearRect(0, 0, W, W);
-
-    // outer ring
-    ctx.beginPath(); ctx.arc(cx, cy, R - 4, 0, Math.PI * 2);
-    ctx.fillStyle = "#0d0d15"; ctx.fill();
-
-    const r = R - 24;
-    if (items.length === 0) {
-      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.fillStyle = "#2a2a3c"; ctx.fill();
-      ctx.fillStyle = "#a0a0b8"; ctx.font = "600 44px system-ui"; ctx.textAlign = "center";
-      ctx.fillText("Tilføj felter →", cx, cy - 140);
-      return;
-    }
-
-    const n = items.length, slice = (Math.PI * 2) / n;
+    ctx.beginPath(); ctx.arc(R, R, R - 4, 0, TAU); ctx.fillStyle = "#0d0d15"; ctx.fill();
+    if (!items.length) { ctx.beginPath(); ctx.arc(R, R, r, 0, TAU); ctx.fillStyle = "#2a2a3c"; ctx.fill(); return; }
+    const n = items.length, slice = TAU / n;
     for (let i = 0; i < n; i++) {
-      const start = rotation + i * slice - Math.PI / 2;
-      const end = start + slice;
-      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, start, end); ctx.closePath();
-      let color = COLORS[i % COLORS.length];
-      if (n > 1 && i === n - 1 && i % COLORS.length === 0) color = COLORS[3]; // avoid same color next to first
-      ctx.fillStyle = color; ctx.fill();
+      const a0 = rotation + i * slice - Math.PI / 2;
+      ctx.beginPath(); ctx.moveTo(R, R); ctx.arc(R, R, r, a0, a0 + slice); ctx.closePath();
+      ctx.fillStyle = COLORS[colorIndex(items[i])]; ctx.fill();
       ctx.strokeStyle = "rgba(0,0,0,.25)"; ctx.lineWidth = 3; ctx.stroke();
-
-      // label
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(start + slice / 2);
+      ctx.save(); ctx.translate(R, R); ctx.rotate(a0 + slice / 2);
       ctx.textAlign = "right"; ctx.textBaseline = "middle";
-      const maxW = r * 0.62;
-      let size = Math.min(56, Math.max(18, (slice * r) * 0.45));
-      let label = items[i];
+      const maxW = r * 0.62; let size = Math.min(60, Math.max(18, slice * r * 0.45)), label = items[i];
       ctx.font = `700 ${size}px system-ui, sans-serif`;
-      while (ctx.measureText(label).width > maxW && size > 18) {
-        size -= 2; ctx.font = `700 ${size}px system-ui, sans-serif`;
-      }
-      while (ctx.measureText(label).width > maxW && label.length > 2) {
-        label = label.slice(0, -2) + "…";
-      }
-      ctx.fillStyle = "#1a1a1a";
-      ctx.fillText(label, r - 30, 0);
-      ctx.restore();
+      while (ctx.measureText(label).width > maxW && size > 18) { size -= 2; ctx.font = `700 ${size}px system-ui, sans-serif`; }
+      while (ctx.measureText(label).width > maxW && label.length > 2) label = label.slice(0, -2) + "…";
+      ctx.fillStyle = "#1a1a1a"; ctx.fillText(label, r - 30, 0); ctx.restore();
     }
-
-    // dots on the rim
     for (let i = 0; i < n; i++) {
       const a = rotation + i * slice - Math.PI / 2;
-      ctx.beginPath();
-      ctx.arc(cx + Math.cos(a) * (R - 14), cy + Math.sin(a) * (R - 14), 6, 0, Math.PI * 2);
+      ctx.beginPath(); ctx.arc(R + Math.cos(a) * (R - 14), R + Math.sin(a) * (R - 14), 6, 0, TAU);
       ctx.fillStyle = "#ffcc33"; ctx.fill();
     }
   }
 
-  function updateCount() {
-    const n = getEntries().length;
-    $("count").textContent = n === 1 ? "1 felt" : `${n} felter`;
-    $("spinBtn").disabled = n < 2 || spinning;
-  }
-
-  // ---------- spinning ----------
-  function indexAtPointer(items) {
-    const n = items.length, slice = (Math.PI * 2) / n;
-    // pointer at top (-PI/2). Slice i spans rotation + i*slice - PI/2 ... ; find i where 0 lies in [rotation+i*slice, ...)
-    let a = (-rotation) % (Math.PI * 2);
-    if (a < 0) a += Math.PI * 2;
-    return Math.floor(a / slice) % n;
-  }
-
-  let tickCtx = null, lastTickIdx = -1;
+  // ====== Spin ======
+  const rand = () => { try { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 2 ** 32; } catch { return Math.random(); } };
+  const idxAt = (rot, n) => { let a = (-rot) % TAU; if (a < 0) a += TAU; return Math.floor(a / (TAU / n)) % n; };
+  let audio = null;
   function tick() {
     try {
-      tickCtx = tickCtx || new (window.AudioContext || window.webkitAudioContext)();
-      const o = tickCtx.createOscillator(), g = tickCtx.createGain();
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audio.createOscillator(), g = audio.createGain();
       o.type = "square"; o.frequency.value = 900;
-      g.gain.setValueAtTime(0.04, tickCtx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.0001, tickCtx.currentTime + 0.04);
-      o.connect(g).connect(tickCtx.destination); o.start(); o.stop(tickCtx.currentTime + 0.05);
+      g.gain.setValueAtTime(0.04, audio.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.04);
+      o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + 0.05);
     } catch {}
   }
 
-  function spin() {
-    const items = getEntries();
-    if (spinning || items.length < 2) return;
-    spinning = true; updateCount();
-    ta.disabled = true;
+  async function spin() {
+    if (spinning || busy || !giver || !token) return;
+    const from = giver;
+    // hent nyeste version først, så to telefoner ikke overskriver hinanden
+    busy = true; setStatus("Tjekker seneste version…"); render();
+    try { const fresh = await loadAdmin(); if (fresh) S = fresh; }
+    catch (e) { busy = false; setStatus("⚠️ " + e.message); render(); return; }
+    busy = false;
+    if (!givers().includes(from)) { giver = null; render(); alert(`${from} har allerede spundet.`); return; }
 
-    // crypto-random target
-    const rnd = (() => { try { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 2**32; } catch { return Math.random(); } })();
-    const extraTurns = 5 + Math.floor(rnd * 3);
-    const delta = extraTurns * Math.PI * 2 + rnd * Math.PI * 2;
-    const startRot = rotation, duration = 4500 + rnd * 1500;
-    const t0 = performance.now();
+    const items = options(from); if (!items.length) return;
+    const n = items.length, slice = TAU / n, target = Math.floor(rand() * n), to = items[target];
+    const next = { ...S, pairs: [...S.pairs, { from, to }], updated: new Date().toISOString() };
+
+    spinning = true; render(); setStatus("Gemmer…");
+    const saving = write(next, `${from} har trukket`).then(() => null, e => e);
+
+    const want = -((target + 0.15 + rand() * 0.7) * slice);
+    let diff = (want - rotation) % TAU; if (diff < 0) diff += TAU;
+    const delta = (5 + Math.floor(rand() * 3)) * TAU + diff;
+    const start = rotation, dur = 4500 + rand() * 1500, t0 = performance.now();
     const ease = t => 1 - Math.pow(1 - t, 4);
+    let last = -1;
 
-    function frame(now) {
-      const t = Math.min(1, (now - t0) / duration);
-      rotation = startRot + delta * ease(t);
-      draw();
-      const idx = indexAtPointer(items);
-      if (idx !== lastTickIdx) { lastTickIdx = idx; tick(); if (navigator.vibrate) try { navigator.vibrate(5); } catch {} }
-      if (t < 1) requestAnimationFrame(frame);
-      else finish(items[indexAtPointer(items)]);
-    }
-    requestAnimationFrame(frame);
-  }
+    await new Promise(done => (function frame(now) {
+      const t = Math.min(1, (now - t0) / dur);
+      rotation = start + delta * ease(t); drawWheel(items);
+      const i = idxAt(rotation, n);
+      if (i !== last) { last = i; tick(); try { navigator.vibrate && navigator.vibrate(5); } catch {} }
+      t < 1 ? requestAnimationFrame(frame) : done();
+    })(t0));
+    rotation %= TAU;
 
-  function finish(winner) {
-    rotation %= Math.PI * 2;
-    spinning = false; ta.disabled = false;
-    lastWinner = winner;
-    history.unshift(winner);
-    renderHistory();
-    $("winnerText").textContent = winner;
+    const err = await saving;
+    spinning = false;
+    if (err) { setStatus("⚠️ " + err.message); alert("Resultatet blev IKKE gemt: " + err.message + "\nSpin igen."); refresh(); return; }
+    setStatus("Gemt ✓");
+    giver = null;
+    $("modalLabel").textContent = `${from} har trukket:`;
+    $("modalName").textContent = to;
     $("modal").classList.add("show");
     confetti();
-    if ($("removeWinner").checked) removeEntry(winner);
-    $("removeNow").style.display = $("removeWinner").checked ? "none" : "";
-    updateCount();
+    render();
   }
 
-  function removeEntry(name) {
-    const lines = ta.value.split("\n");
-    const i = lines.findIndex(l => l.trim() === name);
-    if (i >= 0) { lines.splice(i, 1); ta.value = lines.join("\n"); save(); draw(); updateCount(); }
+  async function adminWrite(next, msg) {
+    busy = true; render(); setStatus("Gemmer…");
+    try { await write(next, msg); setStatus("Gemt ✓"); }
+    catch (e) { setStatus("⚠️ " + e.message); alert(e.message); }
+    busy = false; render();
   }
 
-  function renderHistory() {
-    $("historyBox").hidden = history.length === 0;
-    $("history").innerHTML = "";
-    history.slice(0, 20).forEach(h => {
-      const li = document.createElement("li"); li.textContent = h; $("history").appendChild(li);
-    });
-  }
-
-  // ---------- confetti ----------
   function confetti() {
     const c = $("confetti"), x = c.getContext("2d");
     c.width = innerWidth; c.height = innerHeight;
-    const parts = Array.from({ length: 160 }, () => ({
-      x: c.width / 2, y: c.height / 3,
-      vx: (Math.random() - .5) * 14, vy: Math.random() * -14 - 4,
-      s: 5 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - .5) * .3,
-      col: COLORS[Math.floor(Math.random() * COLORS.length)]
-    }));
+    const P = Array.from({ length: 160 }, () => ({ x: c.width / 2, y: c.height / 3, vx: (Math.random() - .5) * 14, vy: -4 - Math.random() * 14,
+      s: 5 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - .5) * .3, col: COLORS[Math.floor(Math.random() * COLORS.length)] }));
     const t0 = performance.now();
     (function loop(now) {
       x.clearRect(0, 0, c.width, c.height);
-      parts.forEach(p => {
-        p.vy += .35; p.x += p.vx; p.y += p.vy; p.r += p.vr;
-        x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.col;
-        x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore();
-      });
+      P.forEach(p => { p.vy += .35; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+        x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.col; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); });
       if (now - t0 < 2500) requestAnimationFrame(loop); else x.clearRect(0, 0, c.width, c.height);
     })(t0);
   }
 
-  // ---------- toast ----------
-  function toast(msg) {
-    const t = $("toast"); t.textContent = msg; t.classList.add("show");
-    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 1800);
-  }
+  // ====== Events ======
+  $("names").addEventListener("input", () => { updateNameCount(); $("setupErr").textContent = ""; });
+  $("startBtn").onclick = async () => {
+    const names = parseNames();
+    if (names.length < 2) { $("setupErr").textContent = "Der skal mindst være 2 navne."; return; }
+    try { await loadAdmin(); } catch {}
+    editing = false;
+    adminWrite({ names, pairs: [], updated: new Date().toISOString() }, "Ny trækning startet");
+  };
+  $("spinBtn").onclick = spin; $("hub").onclick = spin; canvas.onclick = spin;
+  $("closeModal").onclick = () => $("modal").classList.remove("show");
+  $("modal").onclick = e => { if (e.target.id === "modal") $("modal").classList.remove("show"); };
+  $("hideResults").onchange = e => { hide = e.target.checked; ls.set(HIDE_KEY, hide ? "1" : null); render(); };
 
-  // ---------- events ----------
-  ta.addEventListener("input", () => { save(); draw(); updateCount(); });
-  $("removeWinner").addEventListener("change", save);
-  $("spinBtn").addEventListener("click", spin);
-  $("hub").addEventListener("click", spin);
-  canvas.addEventListener("click", spin);
-  document.addEventListener("keydown", e => {
-    if ((e.code === "Space" || e.code === "Enter") && document.activeElement !== ta) { e.preventDefault(); spin(); }
-  });
+  $("undoBtn").onclick = () => {
+    const p = S.pairs[S.pairs.length - 1]; if (!p || !confirm(`Fortryd ${p.from} → ${p.to}?`)) return;
+    giver = p.from;
+    adminWrite({ ...S, pairs: S.pairs.slice(0, -1), updated: new Date().toISOString() }, `Fortrudt: ${p.from}`);
+  };
+  $("restartBtn").onclick = () => {
+    if (!confirm("Start forfra med de samme navne? Alle resultater slettes for alle.")) return;
+    giver = null; adminWrite({ ...S, pairs: [], updated: new Date().toISOString() }, "Ny trækning");
+  };
+  $("editBtn").onclick = () => {
+    if (!confirm("Ret navne? Resultaterne slettes, når du starter igen.")) return;
+    $("names").value = S.names.join("\n"); S = null; giver = null; editing = true; render();
+  };
 
-  $("closeModal").addEventListener("click", () => $("modal").classList.remove("show"));
-  $("modal").addEventListener("click", e => { if (e.target.id === "modal") $("modal").classList.remove("show"); });
-  $("removeNow").addEventListener("click", () => {
-    if (lastWinner) removeEntry(lastWinner);
-    $("modal").classList.remove("show");
-  });
-
-  $("shuffleBtn").addEventListener("click", () => {
-    const items = getEntries();
-    for (let i = items.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1)); [items[i], items[j]] = [items[j], items[i]];
-    }
-    ta.value = items.join("\n"); save(); draw();
-  });
-
-  $("resetBtn").addEventListener("click", () => {
-    if (!confirm("Nulstil til standardfelter?")) return;
-    ta.value = DEFAULTS.join("\n"); history = []; renderHistory();
-    history_replace(); save(); draw(); updateCount();
-  });
-
-  function history_replace() {
-    try { history.replaceState && window.history.replaceState(null, "", location.pathname + location.search); } catch {}
-  }
-
-  $("shareBtn").addEventListener("click", async () => {
-    const items = getEntries();
-    const url = location.origin + location.pathname + "#e=" + encodeURIComponent(items.join("|"));
+  $("adminLink").onclick = () => { showLogin = true; render(); $("tokenInput").focus(); };
+  $("loginCancel").onclick = () => { showLogin = false; $("loginErr").textContent = ""; render(); };
+  $("loginBtn").onclick = async () => {
+    const t = $("tokenInput").value.trim(); if (!t) return;
+    $("loginErr").textContent = ""; $("loginBtn").disabled = true;
     try {
-      if (navigator.share) { await navigator.share({ title: "Lykkehjul", url }); return; }
-    } catch { return; }
-    try { await navigator.clipboard.writeText(url); toast("Link kopieret"); }
-    catch { prompt("Kopiér linket:", url); }
-  });
+      const r = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}`, { headers: { "Accept": "application/vnd.github+json", "Authorization": `Bearer ${t}` } });
+      if (!r.ok) throw new Error("Tokenet virker ikke (" + r.status + ")");
+      const j = await r.json();
+      if (!j.permissions || !j.permissions.push) throw new Error("Tokenet har ikke skriveadgang til repoet.");
+      token = t; ls.set(TOKEN_KEY, t); showLogin = false; $("tokenInput").value = "";
+      await refresh();
+    } catch (e) { $("loginErr").textContent = e.message; }
+    $("loginBtn").disabled = false; render();
+  };
+  $("logoutLink").onclick = () => {
+    if (!confirm("Log ud? Tokenet slettes fra denne telefon.")) return;
+    token = null; ls.set(TOKEN_KEY, null); giver = null; refresh(); render();
+  };
 
-  addEventListener("resize", draw);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+  addEventListener("resize", () => { if (!spinning && token && S) render(); });
 
-  loadInitial();
-  draw();
-  updateCount();
+  render();
+  refresh();
+  setInterval(refresh, POLL_MS);
 })();
 </script>
 </body>
